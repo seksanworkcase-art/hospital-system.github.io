@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedCore — ระบบบริหารโรงพยาบาล</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f0f4f8;
+  --sidebar:#0f2744;
+  --sidebar2:#162e52;
+  --topbar:#ffffff;
+  --primary:#1a6fbd;
+  --primary-d:#155fa0;
+  --primary-l:#e8f2fc;
+  --primary-xl:#f0f7ff;
+  --green:#0d9488;
+  --green-l:#ccfbf1;
+  --red:#dc2626;
+  --red-l:#fee2e2;
+  --amber:#d97706;
+  --amber-l:#fef3c7;
+  --purple:#7c3aed;
+  --purple-l:#ede9fe;
+  --card:#ffffff;
+  --border:#e2e8f0;
+  --text:#1e293b;
+  --text2:#475569;
+  --text3:#94a3b8;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08);
+  --r:10px;
+  --r-sm:6px;
+  --r-lg:16px;
+}
+
+body{font-family:'Noto Sans Thai','IBM Plex Sans Thai',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px;}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{
+  width:232px;background:var(--sidebar);
+  display:flex;flex-direction:column;
+  flex-shrink:0;overflow-y:auto;z-index:10;
+}
+.sidebar-logo{
+  padding:20px 18px 16px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.logo-icon{
+  width:36px;height:36px;background:var(--primary);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.logo-name{font-size:17px;font-weight:700;color:white;letter-spacing:-.3px;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px;}
+
+.sidebar-section{
+  padding:16px 12px 4px;
+  font-size:9px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.3);
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;margin:2px 8px;
+  border-radius:var(--r-sm);cursor:pointer;
+  transition:all .15s;color:rgba(255,255,255,.6);
+  font-size:13px;font-weight:500;
+  position:relative;
+}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9);}
+.nav-item.active{background:var(--primary);color:white;}
+.nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0;}
+.nav-badge{
+  margin-left:auto;background:var(--red);color:white;
+  font-size:10px;font-weight:700;
+  min-width:18px;height:18px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;padding:0 4px;
+}
+.nav-badge.green{background:var(--green);}
+
+.sidebar-user{
+  margin-top:auto;padding:14px;
+  border-top:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;
+}
+.user-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--primary);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:white;flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:600;color:white;}
+.user-role{font-size:11px;color:rgba(255,255,255,.4);}
+
+/* ═══ MAIN ═══ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+.topbar{
+  background:var(--topbar);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.page-heading{font-size:16px;font-weight:700;color:var(--text);}
+.breadcrumb{font-size:12px;color:var(--text3);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.tb-btn{
+  width:34px;height:34px;border-radius:var(--r-sm);
+  background:none;border:1px solid var(--border);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:all .15s;position:relative;
+}
+.tb-btn:hover{background:var(--bg);border-color:var(--primary);}
+.tb-notif::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid white;}
+
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:6px 12px;
+  transition:border-color .2s;
+}
+.search-box:focus-within{border-color:var(--primary);}
+.search-box input{border:none;background:none;outline:none;font-family:inherit;font-size:13px;width:180px;}
+
+.date-chip{
+  font-size:12px;color:var(--text2);
+  padding:5px 10px;background:var(--bg);
+  border-radius:var(--r-sm);border:1px solid var(--border);
+}
+
+/* ═══ CONTENT ═══ */
+.content{flex:1;overflow-y:auto;padding:24px;}
+
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARDS */
+.card{
+  background:var(--card);border-radius:var(--r-lg);
+  border:1px solid var(--border);box-shadow:var(--shadow);
+}
+.card-head{
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:14px;font-weight:700;}
+.card-body{padding:20px;}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+.stat-card{
+  background:var(--card);border-radius:var(--r-lg);
+  border:1px solid var(--border);padding:20px;
+  display:flex;flex-direction:column;gap:4px;
+  position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;cursor:default;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.blue::before{background:var(--primary);}
+.stat-card.green::before{background:var(--green);}
+.stat-card.amber::before{background:var(--amber);}
+.stat-card.red::before{background:var(--red);}
+.stat-icon{font-size:26px;margin-bottom:8px;}
+.stat-val{font-size:28px;font-weight:700;line-height:1;}
+.stat-label{font-size:12px;color:var(--text2);margin-top:2px;}
+.stat-change{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:3px;}
+.stat-change.up{color:var(--green);}
+.stat-change.dn{color:var(--red);}
+
+/* GRID LAYOUTS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:16px;}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px;}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table thead th{
+  padding:10px 16px;background:var(--bg);
+  font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--text2);
+  text-align:left;border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+.data-table tbody tr{transition:background .1s;cursor:pointer;}
+.data-table tbody tr:hover{background:#f8fafc;}
+.data-table tbody td{
+  padding:11px 16px;border-bottom:1px solid var(--border);
+  font-size:13px;color:var(--text);vertical-align:middle;
+}
+.data-table tbody tr:last-child td{border-bottom:none;}
+
+/* BADGES */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:100px;
+  font-size:11px;font-weight:600;white-space:nowrap;
+}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;}
+.badge.green{background:var(--green-l);color:#065f46;}
+.badge.red{background:var(--red-l);color:#991b1b;}
+.badge.amber{background:var(--amber-l);color:#92400e;}
+.badge.blue{background:var(--primary-l);color:#1e40af;}
+.badge.purple{background:var(--purple-l);color:#5b21b6;}
+.badge.gray{background:#f1f5f9;color:#475569;}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:var(--r-sm);
+  font-family:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .15s;border:none;white-space:nowrap;
+}
+.btn-primary{background:var(--primary);color:white;}
+.btn-primary:hover{background:var(--primary-d);}
+.btn-outline{background:white;color:var(--text);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-danger{background:var(--red);color:white;}
+.btn-danger:hover{background:#b91c1c;}
+.btn-green{background:var(--green);color:white;}
+.btn-green:hover{background:#0f766e;}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-row.cols3{grid-template-columns:1fr 1fr 1fr;}
+.form-row.col1{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);}
+.form-control{
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:8px 12px;font-family:inherit;font-size:13px;
+  outline:none;transition:border-color .2s;background:white;
+}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,111,189,.1);}
+.form-control select{cursor:pointer;}
+textarea.form-control{resize:vertical;min-height:80px;}
+select.form-control{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%2394a3b8' d='M5 7L0 2h10z'/%3E%3C/svg%3E") no-repeat right 10px center;cursor:pointer;}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,39,68,.5);
+  z-index:1000;display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(2px);
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:white;border-radius:var(--r-lg);
+  width:90%;max-width:640px;max-height:90vh;
+  display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.2);
+}
+.modal-head{
+  padding:18px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.modal-title{font-size:16px;font-weight:700;}
+.modal-close{
+  width:30px;height:30px;border:none;background:var(--bg);
+  border-radius:6px;cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:var(--red-l);color:var(--red);}
+.modal-body{padding:24px;overflow-y:auto;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* PILL TABS */
+.pill-tabs{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:var(--r-sm);width:fit-content;}
+.pill-tab{
+  padding:6px 16px;border-radius:6px;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .15s;color:var(--text2);border:none;background:none;font-family:inherit;
+}
+.pill-tab.active{background:white;color:var(--primary);font-weight:600;box-shadow:var(--shadow);}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-item{display:flex;gap:12px;padding:10px 0;position:relative;}
+.tl-item::before{content:'';position:absolute;left:11px;top:30px;bottom:-10px;width:1.5px;background:var(--border);}
+.tl-item:last-child::before{display:none;}
+.tl-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;border:2px solid white;box-shadow:0 0 0 2px var(--border);}
+.tl-dot.blue{background:var(--primary-l);color:var(--primary);}
+.tl-dot.green{background:var(--green-l);color:var(--green);}
+.tl-dot.amber{background:var(--amber-l);color:var(--amber);}
+.tl-content{}
+.tl-title{font-size:13px;font-weight:600;}
+.tl-sub{font-size:12px;color:var(--text3);}
+
+/* VITALS */
+.vital-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.vital-card{
+  background:var(--bg);border-radius:var(--r);
+  padding:14px;border:1px solid var(--border);text-align:center;
+}
+.vital-val{font-size:22px;font-weight:700;color:var(--primary);}
+.vital-unit{font-size:11px;color:var(--text3);}
+.vital-label{font-size:11px;color:var(--text2);margin-top:4px;}
+.vital-status{font-size:10px;margin-top:4px;}
+
+/* BED MAP */
+.bed-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;}
+.bed-cell{
+  aspect-ratio:1;border-radius:var(--r-sm);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1.5px solid transparent;cursor:pointer;transition:all .2s;
+  font-size:10px;font-weight:600;gap:2px;padding:4px;text-align:center;
+}
+.bed-cell.occupied{background:#fee2e2;border-color:#fca5a5;color:#991b1b;}
+.bed-cell.available{background:#dcfce7;border-color:#86efac;color:#166534;}
+.bed-cell.reserved{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+.bed-cell.cleaning{background:#e0e7ff;border-color:#a5b4fc;color:#3730a3;}
+.bed-icon{font-size:16px;}
+
+/* CHART BARS */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100px;}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{
+  width:100%;border-radius:4px 4px 0 0;
+  background:var(--primary);opacity:.8;
+  transition:opacity .2s;cursor:pointer;min-height:4px;
+}
+.bar:hover{opacity:1;}
+.bar-label{font-size:10px;color:var(--text3);}
+.bar-val{font-size:10px;font-weight:600;color:var(--text2);}
+
+/* PROGRESS */
+.progress-bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+
+/* DRUG LIST */
+.drug-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.drug-item:last-child{border-bottom:none;}
+.drug-icon{width:36px;height:36px;border-radius:var(--r-sm);background:var(--primary-l);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.drug-name{font-size:13px;font-weight:600;}
+.drug-dose{font-size:12px;color:var(--text2);}
+.drug-stock{margin-left:auto;text-align:right;}
+.drug-qty{font-size:14px;font-weight:700;}
+.drug-unit{font-size:11px;color:var(--text3);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--text3);}
+
+/* QUEUE */
+.queue-list{display:flex;flex-direction:column;gap:8px;}
+.queue-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;background:white;
+  border-radius:var(--r);border:1px solid var(--border);
+  transition:all .2s;cursor:pointer;
+}
+.queue-item:hover{border-color:var(--primary);box-shadow:var(--shadow);}
+.queue-num{
+  width:36px;height:36px;border-radius:var(--r-sm);
+  background:var(--primary-l);color:var(--primary);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.queue-num.urgent{background:var(--red-l);color:var(--red);}
+.queue-info{flex:1;}
+.queue-name{font-size:13px;font-weight:600;}
+.queue-detail{font-size:12px;color:var(--text3);}
+.queue-time{font-size:12px;color:var(--text2);text-align:right;}
+.queue-wait{font-size:11px;color:var(--text3);}
+
+/* ALERT TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:8px;}
+.toast{
+  background:white;border-radius:var(--r);
+  border-left:4px solid var(--green);
+  padding:12px 16px;box-shadow:var(--shadow-md);
+  display:flex;align-items:center;gap:10px;
+  animation:slideIn .3s ease;min-width:280px;
+}
+.toast.error{border-left-color:var(--red);}
+.toast.warn{border-left-color:var(--amber);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.toast-msg{font-size:13px;font-weight:500;flex:1;}
+
+/* RESPONSIVE BASICS */
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏥</div>
+    <div>
+      <div class="logo-name">MedCore</div>
+      <div class="logo-sub">โรงพยาบาลชุมชนบ้านดอน</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">หลัก</div>
+  <div class="nav-item active" onclick="goPage('dashboard',this)"><span class="nav-icon">📊</span>แดชบอร์ด</div>
+  <div class="nav-item" onclick="goPage('queue',this)"><span class="nav-icon">🔢</span>คิวผู้ป่วย<span class="nav-badge">12</span></div>
+  <div class="nav-item" onclick="goPage('opd',this)"><span class="nav-icon">🩺</span>ผู้ป่วยนอก (OPD)</div>
+  <div class="nav-item" onclick="goPage('ipd',this)"><span class="nav-icon">🛏️</span>ผู้ป่วยใน (IPD)</div>
+
+  <div class="sidebar-section">บริการ</div>
+  <div class="nav-item" onclick="goPage('patients',this)"><span class="nav-icon">👥</span>ทะเบียนผู้ป่วย</div>
+  <div class="nav-item" onclick="goPage('doctor',this)"><span class="nav-icon">👨‍⚕️</span>แพทย์ & ห้องตรวจ</div>
+  <div class="nav-item" onclick="goPage('lab',this)"><span class="nav-icon">🔬</span>ห้องแล็บ<span class="nav-badge green">3</span></div>
+  <div class="nav-item" onclick="goPage('pharmacy',this)"><span class="nav-icon">💊</span>ห้องยา</div>
+
+  <div class="sidebar-section">การเงิน</div>
+  <div class="nav-item" onclick="goPage('billing',this)"><span class="nav-icon">💳</span>การเงิน & บิล</div>
+  <div class="nav-item" onclick="goPage('reports',this)"><span class="nav-icon">📈</span>รายงาน</div>
+
+  <div class="sidebar-section">ระบบ</div>
+  <div class="nav-item" onclick="goPage('settings',this)"><span class="nav-icon">⚙️</span>ตั้งค่าระบบ</div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">นภ</div>
+    <div>
+      <div class="user-name">นพ.นภดล มงคล</div>
+      <div class="user-role">แพทย์ / ผู้ดูแลระบบ</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="page-heading" id="page-heading">แดชบอร์ดภาพรวม</div>
+        <div class="breadcrumb" id="page-breadcrumb">ระบบ MedCore · โรงพยาบาลชุมชนบ้านดอน</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <span style="color:var(--text3);">🔍</span>
+        <input placeholder="ค้นหาผู้ป่วย, HN, ชื่อ..." id="global-search" onkeyup="globalSearch(this.value)"/>
+      </div>
+      <div class="date-chip" id="live-date"></div>
+      <button class="tb-btn tb-notif" title="แจ้งเตือน">🔔</button>
+      <button class="tb-btn" title="ล็อกเอาท์" onclick="alert('ออกจากระบบ')">🚪</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══════ PAGE: DASHBOARD ══════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-val" id="s-opd">0</div>
+          <div class="stat-label">ผู้ป่วยนอกวันนี้</div>
+          <div class="stat-change up">▲ 8% จากเมื่อวาน</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">🛏️</div>
+          <div class="stat-val" id="s-ipd">0</div>
+          <div class="stat-label">ผู้ป่วยในปัจจุบัน</div>
+          <div class="stat-change up">▲ 2 คนวันนี้</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-val" id="s-wait">0</div>
+          <div class="stat-label">รอตรวจ (คิวปัจจุบัน)</div>
+          <div class="stat-change dn">▼ เฉลี่ย 23 นาที</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">🚨</div>
+          <div class="stat-val">2</div>
+          <div class="stat-label">เร่งด่วน / Emergency</div>
+          <div class="stat-change dn">▲ ต้องการความสนใจ</div>
+        </div>
+      </div>
+
+      <div class="grid-2-1" style="margin-bottom:16px;">
+        <!-- PATIENT FLOW CHART -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">📊 ผู้ป่วยแต่ละวันในสัปดาห์นี้</span>
+            <div class="pill-tabs">
+              <button class="pill-tab active">OPD</button>
+              <button class="pill-tab" onclick="switchChartTab(this,'ipd-bars')">IPD</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart" id="opd-bars">
+              <div class="bar-item"><div class="bar-val">42</div><div class="bar" style="height:42%"></div><div class="bar-label">จ.</div></div>
+              <div class="bar-item"><div class="bar-val">68</div><div class="bar" style="height:68%"></div><div class="bar-label">อ.</div></div>
+              <div class="bar-item"><div class="bar-val">55</div><div class="bar" style="height:55%"></div><div class="bar-label">พ.</div></div>
+              <div class="bar-item"><div class="bar-val">71</div><div class="bar" style="height:71%"></div><div class="bar-label">พฤ.</div></div>
+              <div class="bar-item"><div class="bar-val">89</div><div class="bar" style="height:89%;background:var(--primary)"></div><div class="bar-label">ศ.</div></div>
+              <div class="bar-item"><div class="bar-val">34</div><div class="bar" style="height:34%;background:var(--text3)"></div><div class="bar-label">ส.</div></div>
+              <div class="bar-item"><div class="bar-val">18</div><div class="bar" style="height:18%;background:var(--text3)"></div><div class="bar-label">อา.</div></div>
+            </div>
+            <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:16px;">
+              <div style="font-size:12px;color:var(--text2);">รวมสัปดาห์: <strong>377 คน</strong></div>
+              <div style="font-size:12px;color:var(--text2);">เฉลี่ย/วัน: <strong>53.9 คน</strong></div>
+              <div style="font-size:12px;color:var(--green);">▲ 12% จากสัปดาห์ก่อน</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALERTS & TASKS -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">🔔 แจ้งเตือนสำคัญ</span></div>
+          <div class="card-body" style="padding:12px 16px;">
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot red" style="background:var(--red-l);color:var(--red);">!</div>
+                <div class="tl-content">
+                  <div class="tl-title">ยา Amoxicillin เหลือน้อย</div>
+                  <div class="tl-sub">เหลือ 48 เม็ด · ต่ำกว่า minimum stock</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot amber" style="background:var(--amber-l);">⚠</div>
+                <div class="tl-content">
+                  <div class="tl-title">ผล Lab ผู้ป่วย HN-2341 พร้อม</div>
+                  <div class="tl-sub">รอแพทย์ตรวจสอบ CBC, Chemistry</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot blue">✓</div>
+                <div class="tl-content">
+                  <div class="tl-title">นัดหมายพรุ่งนี้: 47 ราย</div>
+                  <div class="tl-sub">OPD 38 · ตรวจซ้ำ 9 ราย</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot green">💊</div>
+                <div class="tl-content">
+                  <div class="tl-title">จัดยาประจำ 3 ราย รอจ่าย</div>
+                  <div class="tl-sub">เตียง 201, 205, 210</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <!-- RECENT PATIENTS -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">👥 ผู้ป่วยล่าสุดวันนี้</span>
+            <button class="btn btn-outline btn-sm" onclick="goPage('patients',document.querySelectorAll('.nav-item')[4])">ดูทั้งหมด</button>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>HN</th><th>ชื่อ-นามสกุล</th><th>อาการ</th><th>สถานะ</th></tr></thead>
+              <tbody id="recent-patients">
+                <tr onclick="openPatient('HN-2356')"><td><code style="font-family:'JetBrains Mono';font-size:11px;">HN-2356</code></td><td>นาง สมใจ รักดี</td><td>ปวดหัว ไข้</td><td><span class="badge green">ตรวจแล้ว</span></td></tr>
+                <tr onclick="openPatient('HN-2357')"><td><code style="font-family:'JetBrains Mono';font-size:11px;">HN-2357</code></td><td>นาย วิชัย ใจดี</td><td>เบาหวาน ติดตาม</td><td><span class="badge blue">รับยาแล้ว</span></td></tr>
+                <tr onclick="openPatient('HN-2358')"><td><code style="font-family:'JetBrains Mono';font-size:11px;">HN-2358</code></td><td>ด.ช. ปิยะ แก้วใส</td><td>ไข้ ไอ</td><td><span class="badge amber">รอตรวจ</span></td></tr>
+                <tr onclick="openPatient('HN-2359')"><td><code style="font-family:'JetBrains Mono';font-size:11px;">HN-2359</code></td><td>นาง อารีย์ สุขสม</td><td>ความดันสูง</td><td><span class="badge amber">รอตรวจ</span></td></tr>
+                <tr onclick="openPatient('HN-2360')"><td><code style="font-family:'JetBrains Mono';font-size:11px;">HN-2360</code></td><td>นาย ประสิทธิ์ นาคา</td><td>ปวดเข่า</td><td><span class="badge red">เร่งด่วน</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BED STATUS QUICK VIEW -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🛏️ สถานะเตียง (ชั้น 2)</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="font-size:11px;color:var(--text3);">ว่าง: <strong style="color:var(--green);">8</strong> · ใช้: <strong style="color:var(--red);">16</strong></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bed-grid" id="bed-grid-main"></div>
+            <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;">
+              <span style="font-size:11px;display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;background:#fee2e2;border-radius:2px;display:inline-block;"></span>มีผู้ป่วย</span>
+              <span style="font-size:11px;display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;background:#dcfce7;border-radius:2px;display:inline-block;"></span>ว่าง</span>
+              <span style="font-size:11px;display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;background:#fef3c7;border-radius:2px;display:inline-block;"></span>จอง</span>
+              <span style="font-size:11px;display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;background:#e0e7ff;border-radius:2px;display:inline-block;"></span>ทำความสะอาด</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: QUEUE ══════ -->
+    <div class="page" id="page-queue">
+      <div class="grid-1-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><span class="card-title">📟 คิวปัจจุบัน</span></div>
+          <div class="card-body" style="text-align:center;">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">กำลังเรียก</div>
+            <div style="font-size:72px;font-weight:800;color:var(--primary);line-height:1;" id="current-queue">A015</div>
+            <div style="font-size:14px;color:var(--text2);margin:8px 0;">ห้องตรวจ 2 · นพ.สมชาย</div>
+            <div style="margin:16px 0;padding:16px;background:var(--bg);border-radius:var(--r);">
+              <div style="font-size:12px;color:var(--text3);">รอทั้งหมด</div>
+              <div style="font-size:32px;font-weight:700;">12 ราย</div>
+              <div style="font-size:12px;color:var(--amber);">⏱ เฉลี่ยรอ 23 นาที</div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="callNextQueue()">📢 เรียกคิวถัดไป</button>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:700;">รายการรอตรวจ</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="openModal('modal-new-queue')">+ เพิ่มคิว</button>
+              <select class="form-control" style="padding:5px 10px;font-size:12px;width:auto;">
+                <option>ทุกห้องตรวจ</option>
+                <option>ห้องตรวจ 1</option>
+                <option>ห้องตรวจ 2</option>
+                <option>ห้องตรวจ 3</option>
+              </select>
+            </div>
+          </div>
+          <div class="queue-list" id="queue-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: OPD ══════ -->
+    <div class="page" id="page-opd">
+      <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
+        <button class="btn btn-primary" onclick="openModal('modal-new-visit')">+ บันทึกการตรวจใหม่</button>
+        <button class="btn btn-outline" onclick="openModal('modal-new-patient')">👤 ลงทะเบียนผู้ป่วยใหม่</button>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <input class="form-control" placeholder="ค้นหา HN หรือชื่อ..." style="width:200px;"/>
+          <select class="form-control" style="width:130px;">
+            <option>ทุกสถานะ</option>
+            <option>รอตรวจ</option>
+            <option>กำลังตรวจ</option>
+            <option>รอยา</option>
+            <option>เสร็จแล้ว</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">📋 บันทึก OPD วันนี้ — <span style="color:var(--primary);">89 ราย</span></span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>คิว</th><th>HN</th><th>ชื่อ-นามสกุล</th><th>อายุ</th><th>อาการหลัก (CC)</th><th>แพทย์</th><th>สถานะ</th><th>เวลา</th><th></th></tr></thead>
+          <tbody id="opd-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: IPD ══════ -->
+    <div class="page" id="page-ipd">
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-primary" onclick="openModal('modal-admit')">🛏️ รับผู้ป่วยเข้าพักรักษา</button>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <select class="form-control" style="width:140px;">
+            <option>ทุกแผนก</option>
+            <option>อายุรกรรม</option>
+            <option>ศัลยกรรม</option>
+            <option>กุมารเวช</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px;">แผนผังเตียง — แผนกอายุรกรรม ชั้น 2</div>
+        <div class="bed-grid" id="ipd-bed-grid" style="grid-template-columns:repeat(8,1fr);"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">🛏️ รายชื่อผู้ป่วยใน (IPD)</span>
+          <span class="badge blue">24 ราย</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>เตียง</th><th>HN</th><th>ชื่อ-นามสกุล</th><th>การวินิจฉัย</th><th>วันที่รับ</th><th>แพทย์</th><th>สิทธิ์</th><th>สถานะ</th><th></th></tr></thead>
+          <tbody id="ipd-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: PATIENTS ══════ -->
+    <div class="page" id="page-patients">
+      <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
+        <button class="btn btn-primary" onclick="openModal('modal-new-patient')">+ ลงทะเบียนผู้ป่วยใหม่</button>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <input class="form-control" placeholder="HN, ชื่อ, เลขบัตรประชาชน..." style="width:240px;"/>
+          <button class="btn btn-outline">🔍 ค้นหา</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">👥 ทะเบียนผู้ป่วยทั้งหมด</span>
+          <span class="badge blue">1,284 ราย</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>HN</th><th>ชื่อ-นามสกุล</th><th>เพศ/อายุ</th><th>โรคประจำตัว</th><th>สิทธิ์รักษา</th><th>เบอร์โทร</th><th>มาล่าสุด</th><th></th></tr></thead>
+          <tbody id="patients-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: DOCTOR ══════ -->
+    <div class="page" id="page-doctor">
+      <div class="grid3" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-body" style="text-align:center;">
+            <div style="font-size:40px;margin-bottom:8px;">👨‍⚕️</div>
+            <div style="font-size:18px;font-weight:700;">นพ.สมชาย รักงาน</div>
+            <div style="font-size:13px;color:var(--text2);">อายุรแพทย์</div>
+            <div style="margin:12px 0;"><span class="badge green">กำลังตรวจ</span></div>
+            <div style="font-size:12px;color:var(--text3);">ห้องตรวจ 1 · คิวที่เหลือ 8 ราย</div>
+            <div style="margin-top:12px;"><div class="progress-bar"><div class="progress-fill" style="width:65%;background:var(--primary);"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="text-align:center;">
+            <div style="font-size:40px;margin-bottom:8px;">👩‍⚕️</div>
+            <div style="font-size:18px;font-weight:700;">พญ.อรทัย ศรีสวัสดิ์</div>
+            <div style="font-size:13px;color:var(--text2);">กุมารแพทย์</div>
+            <div style="margin:12px 0;"><span class="badge green">กำลังตรวจ</span></div>
+            <div style="font-size:12px;color:var(--text3);">ห้องตรวจ 2 · คิวที่เหลือ 4 ราย</div>
+            <div style="margin-top:12px;"><div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--green);"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="text-align:center;">
+            <div style="font-size:40px;margin-bottom:8px;">👨‍⚕️</div>
+            <div style="font-size:18px;font-weight:700;">นพ.นภดล มงคล</div>
+            <div style="font-size:13px;color:var(--text2);">ศัลยแพทย์ / ผู้อำนวยการ</div>
+            <div style="margin:12px 0;"><span class="badge amber">ว่าง</span></div>
+            <div style="font-size:12px;color:var(--text3);">ห้องตรวจ 3 · ว่างรับผู้ป่วย</div>
+            <div style="margin-top:12px;"><div class="progress-bar"><div class="progress-fill" style="width:0%;background:var(--amber);"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">📅 ตารางแพทย์วันนี้</span></div>
+        <table class="data-table">
+          <thead><tr><th>เวลา</th><th>แพทย์</th><th>ห้องตรวจ</th><th>ประเภท</th><th>จำนวนคิว</th><th>สถานะ</th></tr></thead>
+          <tbody>
+            <tr><td>08:00–12:00</td><td>นพ.สมชาย รักงาน</td><td>ห้องตรวจ 1</td><td>OPD ทั่วไป</td><td>32 ราย</td><td><span class="badge green">กำลังตรวจ</span></td></tr>
+            <tr><td>08:00–12:00</td><td>พญ.อรทัย ศรีสวัสดิ์</td><td>ห้องตรวจ 2</td><td>กุมารเวช</td><td>18 ราย</td><td><span class="badge green">กำลังตรวจ</span></td></tr>
+            <tr><td>13:00–16:00</td><td>นพ.นภดล มงคล</td><td>ห้องตรวจ 3</td><td>ศัลยกรรม</td><td>15 ราย</td><td><span class="badge amber">รอบ่าย</span></td></tr>
+            <tr><td>09:00–11:00</td><td>พญ.รัตนา พรมมา</td><td>ห้องทำแผล</td><td>ทำแผล / หัตถการ</td><td>8 ราย</td><td><span class="badge blue">เสร็จแล้ว</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: LAB ══════ -->
+    <div class="page" id="page-lab">
+      <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
+        <button class="btn btn-primary" onclick="openModal('modal-new-lab')">+ ส่งตรวจ Lab ใหม่</button>
+        <div style="margin-left:auto;">
+          <div class="pill-tabs">
+            <button class="pill-tab active">รอผล</button>
+            <button class="pill-tab">เสร็จแล้ว</button>
+            <button class="pill-tab">ทั้งหมด</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-1-2">
+        <div class="card">
+          <div class="card-head"><span class="card-title">🔬 สถิติ Lab วันนี้</span></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;">CBC (นับเม็ดเลือด)</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:78%;background:var(--primary);"></div></div>
+                  <span style="font-size:12px;font-weight:600;">14 ราย</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;">Blood Sugar (น้ำตาล)</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:55%;background:var(--amber);"></div></div>
+                  <span style="font-size:12px;font-weight:600;">10 ราย</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;">Urine Analysis (ปัสสาวะ)</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:40%;background:var(--green);"></div></div>
+                  <span style="font-size:12px;font-weight:600;">7 ราย</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;">Liver Function (ตับ)</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:25%;background:var(--purple);"></div></div>
+                  <span style="font-size:12px;font-weight:600;">4 ราย</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">⏳ รอผล Lab (3 ราย)</span>
+            <span class="badge red">เร่งด่วน 1 ราย</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>HN</th><th>ชื่อ</th><th>รายการตรวจ</th><th>ส่งเวลา</th><th>ระดับ</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              <tr><td>HN-2341</td><td>นาง สุดา วงศ์งาม</td><td>CBC, Blood Sugar, HbA1c</td><td>08:30</td><td><span class="badge red">เร่งด่วน</span></td><td><span class="badge amber">กำลังตรวจ</span></td></tr>
+              <tr><td>HN-2349</td><td>นาย สมศักดิ์ พันธ์ุดี</td><td>Urine Analysis, Creatinine</td><td>09:15</td><td><span class="badge blue">ปกติ</span></td><td><span class="badge amber">กำลังตรวจ</span></td></tr>
+              <tr><td>HN-2355</td><td>ด.ญ. มินตรา เก่งดี</td><td>CBC, Malaria Film</td><td>10:00</td><td><span class="badge blue">ปกติ</span></td><td><span class="badge gray">รอคิว</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: PHARMACY ══════ -->
+    <div class="page" id="page-pharmacy">
+      <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
+        <button class="btn btn-primary" onclick="openModal('modal-dispense')">💊 จ่ายยาตามใบสั่ง</button>
+        <button class="btn btn-outline" onclick="openModal('modal-new-drug')">+ เพิ่มยาเข้าคลัง</button>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <input class="form-control" placeholder="ค้นหายา..." style="width:200px;"/>
+        </div>
+      </div>
+      <div class="grid-1-2">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head"><span class="card-title">⚠️ ยาใกล้หมด</span><span class="badge red">3 รายการ</span></div>
+            <div class="card-body" style="padding:8px 16px;">
+              <div class="drug-list">
+                <div class="drug-item"><div class="drug-icon">💊</div><div><div class="drug-name">Amoxicillin 500mg</div><div class="drug-dose">แคปซูล</div></div><div class="drug-stock"><div class="drug-qty" style="color:var(--red);">48</div><div class="drug-unit">เม็ด (Min: 200)</div></div></div>
+                <div class="drug-item"><div class="drug-icon">💉</div><div><div class="drug-name">Normal Saline 0.9%</div><div class="drug-dose">500ml IV</div></div><div class="drug-stock"><div class="drug-qty" style="color:var(--amber);">12</div><div class="drug-unit">ขวด (Min: 20)</div></div></div>
+                <div class="drug-item"><div class="drug-icon">💊</div><div><div class="drug-name">Metformin 500mg</div><div class="drug-dose">เม็ด</div></div><div class="drug-stock"><div class="drug-qty" style="color:var(--amber);">156</div><div class="drug-unit">เม็ด (Min: 200)</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">📋 ใบสั่งยารอจ่าย</span><span class="badge amber">5 ใบ</span></div>
+            <div class="card-body" style="padding:8px 16px;">
+              <div class="queue-list">
+                <div class="queue-item" onclick="openModal('modal-dispense')">
+                  <div class="queue-num">A</div>
+                  <div class="queue-info"><div class="queue-name">HN-2356 · นาง สมใจ รักดี</div><div class="queue-detail">Amoxicillin, Paracetamol × 3 รายการ</div></div>
+                  <div class="queue-time"><div>10:45</div><div class="queue-wait">รอ 8 นาที</div></div>
+                </div>
+                <div class="queue-item" onclick="openModal('modal-dispense')">
+                  <div class="queue-num">B</div>
+                  <div class="queue-info"><div class="queue-name">HN-2357 · นาย วิชัย ใจดี</div><div class="queue-detail">Metformin, Amlodipine, Simvastatin × 5 รายการ</div></div>
+                  <div class="queue-time"><div>10:52</div><div class="queue-wait">รอ 15 นาที</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🗄️ คลังยาทั้งหมด</span>
+            <span class="badge green">186 รายการ</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>รหัส</th><th>ชื่อยา</th><th>รูปแบบ</th><th>คงเหลือ</th><th>หน่วย</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              <tr><td>D001</td><td>Paracetamol 500mg</td><td>เม็ด</td><td style="font-weight:700;">2,400</td><td>เม็ด</td><td><span class="badge green">ปกติ</span></td></tr>
+              <tr><td>D002</td><td>Amoxicillin 500mg</td><td>แคปซูล</td><td style="font-weight:700;color:var(--red);">48</td><td>เม็ด</td><td><span class="badge red">ใกล้หมด</span></td></tr>
+              <tr><td>D003</td><td>Metformin 500mg</td><td>เม็ด</td><td style="font-weight:700;color:var(--amber);">156</td><td>เม็ด</td><td><span class="badge amber">ต่ำ</span></td></tr>
+              <tr><td>D004</td><td>Amlodipine 5mg</td><td>เม็ด</td><td style="font-weight:700;">850</td><td>เม็ด</td><td><span class="badge green">ปกติ</span></td></tr>
+              <tr><td>D005</td><td>Omeprazole 20mg</td><td>แคปซูล</td><td style="font-weight:700;">640</td><td>เม็ด</td><td><span class="badge green">ปกติ</span></td></tr>
+              <tr><td>D006</td><td>Simvastatin 20mg</td><td>เม็ด</td><td style="font-weight:700;">720</td><td>เม็ด</td><td><span class="badge green">ปกติ</span></td></tr>
+              <tr><td>D007</td><td>Normal Saline 0.9%</td><td>IV Solution</td><td style="font-weight:700;color:var(--amber);">12</td><td>ขวด</td><td><span class="badge amber">ต่ำ</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: BILLING ══════ -->
+    <div class="page" id="page-billing">
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card blue"><div class="stat-icon">💰</div><div class="stat-val">84,200</div><div class="stat-label">รายรับวันนี้ (บาท)</div><div class="stat-change up">▲ 11%</div></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">67</div><div class="stat-label">ชำระแล้ววันนี้</div><div class="stat-change up">▲ 5 ราย</div></div>
+        <div class="stat-card amber"><div class="stat-icon">⏳</div><div class="stat-val">8</div><div class="stat-label">ค้างชำระ</div><div class="stat-change dn">▼ ลดลง 2 ราย</div></div>
+        <div class="stat-card red"><div class="stat-icon">🏥</div><div class="stat-val">12,400</div><div class="stat-label">สิทธิ์บัตรทองเบิก</div><div class="stat-change up">▲ คาดว่าจะผ่าน</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">💳 รายการการเงินวันนี้</span>
+          <button class="btn btn-outline btn-sm">⬇️ Export Excel</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>เลขที่บิล</th><th>HN</th><th>ชื่อผู้ป่วย</th><th>บริการ</th><th>ยอดรวม</th><th>สิทธิ์</th><th>ค่าใช้จ่ายจริง</th><th>สถานะ</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><code style="font-size:11px;font-family:'JetBrains Mono';">INV-2401</code></td><td>HN-2356</td><td>นาง สมใจ รักดี</td><td>OPD + ยา</td><td>350 ฿</td><td><span class="badge blue">บัตรทอง</span></td><td style="font-weight:700;color:var(--green);">0 ฿</td><td><span class="badge green">ชำระแล้ว</span></td><td><button class="btn btn-outline btn-sm">🖨️</button></td></tr>
+            <tr><td><code style="font-size:11px;font-family:'JetBrains Mono';">INV-2402</code></td><td>HN-2357</td><td>นาย วิชัย ใจดี</td><td>OPD + ยา + Lab</td><td>1,200 ฿</td><td><span class="badge green">ประกันสังคม</span></td><td style="font-weight:700;">0 ฿</td><td><span class="badge green">ชำระแล้ว</span></td><td><button class="btn btn-outline btn-sm">🖨️</button></td></tr>
+            <tr><td><code style="font-size:11px;font-family:'JetBrains Mono';">INV-2403</code></td><td>HN-2358</td><td>ด.ช. ปิยะ แก้วใส</td><td>OPD + ยา</td><td>280 ฿</td><td><span class="badge blue">บัตรทอง</span></td><td style="font-weight:700;color:var(--green);">0 ฿</td><td><span class="badge amber">รอชำระ</span></td><td><button class="btn btn-primary btn-sm" onclick="showToast('รับชำระเงินสำเร็จ','success')">รับเงิน</button></td></tr>
+            <tr><td><code style="font-size:11px;font-family:'JetBrains Mono';">INV-2404</code></td><td>HN-2360</td><td>นาย ประสิทธิ์ นาคา</td><td>OPD + X-ray + ยา</td><td>2,800 ฿</td><td><span class="badge gray">ชำระเอง</span></td><td style="font-weight:700;">2,800 ฿</td><td><span class="badge amber">รอชำระ</span></td><td><button class="btn btn-primary btn-sm" onclick="showToast('รับชำระเงินสำเร็จ','success')">รับเงิน</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: REPORTS ══════ -->
+    <div class="page" id="page-reports">
+      <div class="grid2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-head"><span class="card-title">📊 สรุปรายเดือน — มกราคม 2568</span></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;color:var(--text2);">ผู้ป่วยนอกรวม</span><strong>1,842 ราย</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;color:var(--text2);">ผู้ป่วยในรวม</span><strong>148 ราย</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;color:var(--text2);">รายรับรวม</span><strong style="color:var(--green);">2,184,500 ฿</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;color:var(--text2);">เบิกบัตรทอง</span><strong>1,240,000 ฿</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;color:var(--text2);">Lab ที่ตรวจ</span><strong>684 รายการ</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;color:var(--text2);">รายการจ่ายยา</span><strong>3,291 ครั้ง</strong></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm">⬇️ PDF</button>
+              <button class="btn btn-outline btn-sm">⬇️ Excel</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">🦠 โรคที่พบบ่อย 5 อันดับ</span></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:13px;">ความดันโลหิตสูง</span><span style="font-size:12px;font-weight:600;">324 ราย</span></div><div class="progress-bar"><div class="progress-fill" style="width:88%;background:var(--red);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:13px;">เบาหวาน</span><span style="font-size:12px;font-weight:600;">287 ราย</span></div><div class="progress-bar"><div class="progress-fill" style="width:78%;background:var(--amber);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:13px;">ไข้หวัด / URI</span><span style="font-size:12px;font-weight:600;">246 ราย</span></div><div class="progress-bar"><div class="progress-fill" style="width:67%;background:var(--primary);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:13px;">โรคกระเพาะ</span><span style="font-size:12px;font-weight:600;">182 ราย</span></div><div class="progress-bar"><div class="progress-fill" style="width:50%;background:var(--green);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:13px;">โรคข้อเข่า</span><span style="font-size:12px;font-weight:600;">134 ราย</span></div><div class="progress-bar"><div class="progress-fill" style="width:36%;background:var(--purple);"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ PAGE: SETTINGS ══════ -->
+    <div class="page" id="page-settings">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><span class="card-title">🏥 ข้อมูลโรงพยาบาล</span></div>
+          <div class="card-body">
+            <div class="form-row col1"><div class="form-group"><label class="form-label">ชื่อโรงพยาบาล</label><input class="form-control" value="โรงพยาบาลชุมชนบ้านดอน"/></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">รหัสโรงพยาบาล (HCODE)</label><input class="form-control" value="14567"/></div><div class="form-group"><label class="form-label">ที่อยู่</label><input class="form-control" value="123 ถ.สุขุมวิท ต.บ้านดอน"/></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">จังหวัด</label><select class="form-control"><option selected>ชลบุรี</option><option>กรุงเทพฯ</option></select></div><div class="form-group"><label class="form-label">เบอร์โทรศัพท์</label><input class="form-control" value="038-123456"/></div></div>
+            <button class="btn btn-primary" onclick="showToast('บันทึกข้อมูลสำเร็จ','success')">💾 บันทึก</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">👤 จัดการผู้ใช้ระบบ</span></div>
+          <div class="card-body" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>สิทธิ์</th><th>สถานะ</th></tr></thead>
+              <tbody>
+                <tr><td>นพ.นภดล มงคล</td><td>แพทย์</td><td><span class="badge purple">Admin</span></td><td><span class="badge green">ใช้งาน</span></td></tr>
+                <tr><td>นางสาว รัตนา ดีงาม</td><td>พยาบาล</td><td><span class="badge blue">Nurse</span></td><td><span class="badge green">ใช้งาน</span></td></tr>
+                <tr><td>นาย สุรศักดิ์ เก่งงาน</td><td>เจ้าหน้าที่การเงิน</td><td><span class="badge amber">Finance</span></td><td><span class="badge green">ใช้งาน</span></td></tr>
+                <tr><td>นางสาว พิม สวย</td><td>เจ้าหน้าที่ห้องยา</td><td><span class="badge green">Pharmacy</span></td><td><span class="badge green">ใช้งาน</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ════ MODALS ════ -->
+
+<!-- New Patient -->
+<div class="modal-overlay" id="modal-new-patient">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">👤 ลงทะเบียนผู้ป่วยใหม่</span>
+      <button class="modal-close" onclick="closeModal('modal-new-patient')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row cols3">
+        <div class="form-group"><label class="form-label">คำนำหน้า</label><select class="form-control"><option>นาย</option><option>นาง</option><option>นางสาว</option><option>เด็กชาย</option><option>เด็กหญิง</option></select></div>
+        <div class="form-group" style="grid-column:span 2;"><label class="form-label">ชื่อ-นามสกุล *</label><input class="form-control" placeholder="ชื่อจริง นามสกุล"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">เลขบัตรประชาชน *</label><input class="form-control" placeholder="1-xxxx-xxxxx-xx-x" maxlength="13"/></div>
+        <div class="form-group"><label class="form-label">วันเกิด</label><input class="form-control" type="date"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">เพศ</label><select class="form-control"><option>ชาย</option><option>หญิง</option></select></div>
+        <div class="form-group"><label class="form-label">หมู่เลือด</label><select class="form-control"><option>ไม่ทราบ</option><option>A</option><option>B</option><option>AB</option><option>O</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">เบอร์โทรศัพท์</label><input class="form-control" placeholder="0xx-xxx-xxxx"/></div>
+        <div class="form-group"><label class="form-label">สิทธิ์การรักษา</label><select class="form-control"><option>บัตรทอง (30 บาท)</option><option>ประกันสังคม</option><option>ข้าราชการ</option><option>ชำระเอง</option></select></div>
+      </div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">ที่อยู่</label><textarea class="form-control" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด"></textarea></div></div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">โรคประจำตัว / ประวัติแพ้ยา</label><textarea class="form-control" placeholder="เช่น เบาหวาน, ความดัน, แพ้ยา Penicillin..."></textarea></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-new-patient')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveNewPatient()">💾 บันทึกผู้ป่วยใหม่</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Visit / OPD -->
+<div class="modal-overlay" id="modal-new-visit">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-head">
+      <span class="modal-title">🩺 บันทึกการตรวจ OPD</span>
+      <button class="modal-close" onclick="closeModal('modal-new-visit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">HN ผู้ป่วย *</label><input class="form-control" placeholder="HN-xxxx" id="visit-hn"/></div>
+        <div class="form-group"><label class="form-label">แพทย์ผู้ตรวจ</label><select class="form-control"><option>นพ.สมชาย รักงาน</option><option>พญ.อรทัย ศรีสวัสดิ์</option><option>นพ.นภดล มงคล</option></select></div>
+      </div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">อาการสำคัญ (Chief Complaint) *</label><input class="form-control" placeholder="ผู้ป่วยมาด้วยอาการ..."/></div></div>
+      <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Vital Signs</div>
+      <div class="form-row cols3">
+        <div class="form-group"><label class="form-label">ความดัน (mmHg)</label><input class="form-control" placeholder="120/80"/></div>
+        <div class="form-group"><label class="form-label">ชีพจร (bpm)</label><input class="form-control" placeholder="72"/></div>
+        <div class="form-group"><label class="form-label">อุณหภูมิ (°C)</label><input class="form-control" placeholder="36.8"/></div>
+      </div>
+      <div class="form-row cols3">
+        <div class="form-group"><label class="form-label">น้ำหนัก (kg)</label><input class="form-control" placeholder="65"/></div>
+        <div class="form-group"><label class="form-label">ส่วนสูง (cm)</label><input class="form-control" placeholder="165"/></div>
+        <div class="form-group"><label class="form-label">O2 Sat (%)</label><input class="form-control" placeholder="98"/></div>
+      </div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">การวินิจฉัย (Diagnosis / ICD-10)</label><input class="form-control" placeholder="J00 - ไข้หวัดทั่วไป..."/></div></div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">การรักษา & สั่งยา</label><textarea class="form-control" placeholder="Paracetamol 500mg 1×4 pc&#10;Amoxicillin 500mg 1×3 pc × 5 วัน..."></textarea></div></div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">หมายเหตุ / นัดหมาย</label><input class="form-control" placeholder="นัดติดตาม..."/></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-new-visit')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveVisit()">💾 บันทึกการตรวจ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admit IPD -->
+<div class="modal-overlay" id="modal-admit">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">🛏️ รับผู้ป่วยเข้าพักรักษา (Admit)</span>
+      <button class="modal-close" onclick="closeModal('modal-admit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">HN ผู้ป่วย *</label><input class="form-control" placeholder="HN-xxxx"/></div>
+        <div class="form-group"><label class="form-label">เตียงที่รับ</label><select class="form-control"><option>201-ว่าง</option><option>203-ว่าง</option><option>207-ว่าง</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">แผนก</label><select class="form-control"><option>อายุรกรรม</option><option>ศัลยกรรม</option><option>กุมารเวช</option></select></div>
+        <div class="form-group"><label class="form-label">แพทย์ผู้ดูแล</label><select class="form-control"><option>นพ.สมชาย รักงาน</option><option>พญ.อรทัย ศรีสวัสดิ์</option></select></div>
+      </div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">การวินิจฉัยแรกรับ *</label><input class="form-control" placeholder="ICD-10 หรือชื่อโรค..."/></div></div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">คำสั่งแรกรับ / Order</label><textarea class="form-control" placeholder="IV Fluid, ยา, ตรวจ Lab..."></textarea></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-admit')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="admitPatient()">🛏️ ยืนยันรับ Admit</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Lab -->
+<div class="modal-overlay" id="modal-new-lab">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">🔬 ส่งตรวจ Lab ใหม่</span>
+      <button class="modal-close" onclick="closeModal('modal-new-lab')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">HN ผู้ป่วย *</label><input class="form-control" placeholder="HN-xxxx"/></div>
+        <div class="form-group"><label class="form-label">ระดับความเร่งด่วน</label><select class="form-control"><option>ปกติ</option><option>เร่งด่วน (Stat)</option></select></div>
+      </div>
+      <div class="form-row col1">
+        <div class="form-group">
+          <label class="form-label">รายการตรวจ (เลือกได้หลายรายการ)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> CBC</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> Blood Sugar</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> HbA1c</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> Creatinine</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> Liver Function</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> Urine Analysis</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> Lipid Profile</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> Thyroid (TSH)</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> HIV</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"/> Malaria Film</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-row col1"><div class="form-group"><label class="form-label">หมายเหตุ</label><input class="form-control" placeholder="ข้อมูลเพิ่มเติมสำหรับเจ้าหน้าที่ Lab..."/></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-new-lab')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveLab()">🔬 ส่งตรวจ Lab</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dispense Drug -->
+<div class="modal-overlay" id="modal-dispense">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">💊 จ่ายยาให้ผู้ป่วย</span>
+      <button class="modal-close" onclick="closeModal('modal-dispense')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--primary-xl);border:1px solid var(--primary-l);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:600;">HN-2356 · นาง สมใจ รักดี · อายุ 45 ปี</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">⚠️ แพ้ยา: <strong>ไม่มีประวัติแพ้ยา</strong></div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ยา</th><th>ขนาด</th><th>วิธีใช้</th><th>จำนวนวัน</th><th>จำนวน</th></tr></thead>
+        <tbody>
+          <tr><td>Amoxicillin 500mg</td><td>1 แคปซูล</td><td>3 เวลา หลังอาหาร</td><td>5 วัน</td><td><strong>15 แคปซูล</strong></td></tr>
+          <tr><td>Paracetamol 500mg</td><td>2 เม็ด</td><td>4 เวลา เมื่อปวด/มีไข้</td><td>3 วัน</td><td><strong>24 เม็ด</strong></td></tr>
+          <tr><td>Loratadine 10mg</td><td>1 เม็ด</td><td>1 เวลา ก่อนนอน</td><td>7 วัน</td><td><strong>7 เม็ด</strong></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:var(--r);font-size:13px;">
+        <div style="font-weight:700;margin-bottom:6px;">คำแนะนำสำหรับผู้ป่วย:</div>
+        <div style="color:var(--text2);">กินยาครบตามที่กำหนด ไม่ควรหยุดยาเอง หากมีอาการแพ้ยา เช่น ผื่น คัน หายใจลำบาก ให้หยุดยาและมาพบแพทย์ทันที</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-dispense')">ยกเลิก</button>
+      <button class="btn btn-green" onclick="dispenseDrug()">✅ ยืนยันจ่ายยา</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Queue -->
+<div class="modal-overlay" id="modal-new-queue">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <span class="modal-title">🔢 เพิ่มผู้ป่วยเข้าคิว</span>
+      <button class="modal-close" onclick="closeModal('modal-new-queue')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row col1"><div class="form-group"><label class="form-label">HN ผู้ป่วย</label><input class="form-control" placeholder="HN-xxxx หรือเว้นว่างสำหรับผู้ป่วยใหม่"/></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">ห้องตรวจ</label><select class="form-control"><option>ห้องตรวจ 1 (นพ.สมชาย)</option><option>ห้องตรวจ 2 (พญ.อรทัย)</option><option>ห้องตรวจ 3 (นพ.นภดล)</option></select></div>
+      <div class="form-group"><label class="form-label">ระดับเร่งด่วน</label><select class="form-control"><option>ปกติ</option><option>เร่งด่วน</option><option>Emergency</option></select></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-new-queue')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="addQueue()">➕ เพิ่มคิว</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ── LIVE CLOCK ──
+function updateClock(){
+  const now=new Date();
+  const d=now.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const t=now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('live-date').textContent=d+' · '+t;
+}
+updateClock();setInterval(updateClock,1000);
+
+// ── PAGE NAV ──
+const pageNames={
+  dashboard:'แดชบอร์ดภาพรวม',queue:'คิวผู้ป่วย',opd:'ผู้ป่วยนอก (OPD)',
+  ipd:'ผู้ป่วยใน (IPD)',patients:'ทะเบียนผู้ป่วย',doctor:'แพทย์ & ห้องตรวจ',
+  lab:'ห้องแล็บ',pharmacy:'ห้องยา',billing:'การเงิน & บิล',reports:'รายงาน',settings:'ตั้งค่าระบบ'
+};
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('page-heading').textContent=pageNames[id]||id;
+}
+
+// ── COUNTER ANIM ──
+function animCount(id,to){
+  let c=0,step=Math.max(1,Math.ceil(to/40));
+  const t=setInterval(()=>{c=Math.min(c+step,to);document.getElementById(id).textContent=c;if(c>=to)clearInterval(t);},30);
+}
+window.addEventListener('load',()=>{animCount('s-opd',89);animCount('s-ipd',24);animCount('s-wait',12);});
+
+// ── BED GRID ──
+function renderBeds(id,count,cols){
+  const grid=document.getElementById(id);
+  if(!grid)return;
+  const states=['occupied','occupied','available','occupied','reserved','occupied','occupied','available','occupied','cleaning','available','occupied','occupied','occupied','available','occupied','occupied','occupied','reserved','available','occupied','occupied','available','available'];
+  const icons={occupied:'🛏️',available:'➕',reserved:'📋',cleaning:'🧹'};
+  const labels={occupied:'มีผู้ป่วย',available:'ว่าง',reserved:'จอง',cleaning:'ทำความสะอาด'};
+  if(cols)grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  let html='';
+  for(let i=0;i<count;i++){
+    const n=200+i+1,s=states[i]||'available';
+    html+=`<div class="bed-cell ${s}" onclick="showToast('เตียง ${n}: ${labels[s]}','info')" title="เตียง ${n}"><span class="bed-icon">${icons[s]}</span><span>${n}</span></div>`;
+  }
+  grid.innerHTML=html;
+}
+renderBeds('bed-grid-main',24);
+renderBeds('ipd-bed-grid',32,8);
+
+// ── QUEUE LIST ──
+const queueData=[
+  {num:'A013',name:'นาย วีระ แสนดี',detail:'ห้องตรวจ 1 · OPD ทั่วไป',time:'10:20',wait:'15 นาที',urgent:false},
+  {num:'A014',name:'ด.ญ. มินตรา สวย',detail:'ห้องตรวจ 2 · กุมารเวช',time:'10:25',wait:'20 นาที',urgent:false},
+  {num:'A015',name:'นาง อรุณ ศรีวงศ์',detail:'ห้องตรวจ 1 · นัดติดตาม',time:'10:28',wait:'23 นาที',urgent:false},
+  {num:'A016',name:'นาย ประยุทธ์ ดำ',detail:'ห้องตรวจ 3 · ศัลยกรรม',time:'10:30',wait:'25 นาที',urgent:false},
+  {num:'🚨 E01',name:'นาย สมศักดิ์ เจ็บ',detail:'Emergency · ปวดอก เหนื่อย',time:'10:32',wait:'เร่งด่วน',urgent:true},
+  {num:'A017',name:'นาง สุดา ทอง',detail:'ห้องตรวจ 1 · เบาหวาน',time:'10:35',wait:'30 นาที',urgent:false},
+];
+function renderQueue(){
+  const list=document.getElementById('queue-list');
+  if(!list)return;
+  list.innerHTML=queueData.map(q=>`<div class="queue-item"><div class="queue-num ${q.urgent?'urgent':''}">${q.num}</div><div class="queue-info"><div class="queue-name">${q.name}</div><div class="queue-detail">${q.detail}</div></div><div class="queue-time"><div>${q.time}</div><div class="queue-wait">${q.wait}</div></div></div>`).join('');
+}
+renderQueue();
+
+let currentQ=15;
+function callNextQueue(){
+  currentQ++;
+  document.getElementById('current-queue').textContent='A0'+currentQ;
+  showToast('เรียกคิว A0'+currentQ+' เข้าห้องตรวจ','success');
+}
+
+// ── OPD TABLE ──
+const opdData=[
+  {q:'A001',hn:'HN-2348',name:'นาง สมใจ รักดี',age:45,cc:'ปวดหัว มีไข้',doctor:'นพ.สมชาย',status:'green',statusLabel:'ตรวจแล้ว',time:'08:30'},
+  {q:'A002',hn:'HN-2349',name:'นาย วิชัย ใจดี',age:62,cc:'เบาหวาน ติดตาม',doctor:'นพ.สมชาย',status:'blue',statusLabel:'รับยาแล้ว',time:'08:45'},
+  {q:'A003',hn:'HN-2350',name:'ด.ช. ปิยะ แก้วใส',age:8,cc:'ไข้ ไอ น้ำมูก',doctor:'พญ.อรทัย',status:'amber',statusLabel:'รอตรวจ',time:'09:00'},
+  {q:'A004',hn:'HN-2351',name:'นาง อารีย์ สุขสม',age:55,cc:'ความดันสูง',doctor:'นพ.สมชาย',status:'amber',statusLabel:'รอตรวจ',time:'09:15'},
+  {q:'E01',hn:'HN-2352',name:'นาย ประสิทธิ์ นาคา',age:58,cc:'ปวดอก เหนื่อย',doctor:'นพ.นภดล',status:'red',statusLabel:'เร่งด่วน',time:'09:32'},
+];
+function renderOPD(){
+  const tb=document.getElementById('opd-table');
+  if(!tb)return;
+  tb.innerHTML=opdData.map(r=>`<tr onclick="openVisitDetail('${r.hn}')"><td style="font-weight:700;color:var(--primary);">${r.q}</td><td><code style="font-size:11px;font-family:'JetBrains Mono';">${r.hn}</code></td><td>${r.name}</td><td>${r.age} ปี</td><td>${r.cc}</td><td>${r.doctor}</td><td><span class="badge ${r.status}">${r.statusLabel}</span></td><td style="color:var(--text3);font-size:12px;">${r.time}</td><td><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openModal('modal-new-visit')">✏️</button></td></tr>`).join('');
+}
+renderOPD();
+
+// ── IPD TABLE ──
+const ipdData=[
+  {bed:'201',hn:'HN-2100',name:'นาย สมหมาย ชาวไร่',diag:'เบาหวาน HbA1c สูง',admit:'18 ม.ค.',doctor:'นพ.สมชาย',right:'บัตรทอง',status:'green',statusLabel:'คงที่'},
+  {bed:'202',hn:'HN-2210',name:'นาง บุปผา รักงาน',diag:'ความดันสูง วิกฤต',admit:'19 ม.ค.',doctor:'นพ.สมชาย',right:'ประกันสังคม',status:'amber',statusLabel:'เฝ้าระวัง'},
+  {bed:'204',hn:'HN-2315',name:'นาย ประเสริฐ ดีมาก',diag:'ผ่าตัดไส้ติ่ง',admit:'20 ม.ค.',doctor:'นพ.นภดล',right:'ชำระเอง',status:'blue',statusLabel:'พักฟื้น'},
+  {bed:'205',hn:'HN-2298',name:'ด.ช. มีชัย น่ารัก',diag:'ปอดบวม',admit:'20 ม.ค.',doctor:'พญ.อรทัย',right:'บัตรทอง',status:'amber',statusLabel:'เฝ้าระวัง'},
+];
+function renderIPD(){
+  const tb=document.getElementById('ipd-table');
+  if(!tb)return;
+  tb.innerHTML=ipdData.map(r=>`<tr><td style="font-weight:700;color:var(--primary);">${r.bed}</td><td><code style="font-size:11px;font-family:'JetBrains Mono';">${r.hn}</code></td><td>${r.name}</td><td>${r.diag}</td><td style="font-size:12px;color:var(--text3);">${r.admit}</td><td>${r.doctor}</td><td><span class="badge gray">${r.right}</span></td><td><span class="badge ${r.status}">${r.statusLabel}</span></td><td><button class="btn btn-outline btn-sm" onclick="openModal('modal-admit')">📋</button></td></tr>`).join('');
+}
+renderIPD();
+
+// ── PATIENTS TABLE ──
+const patientsData=[
+  {hn:'HN-2356',name:'นาง สมใจ รักดี',sex:'หญิง',age:45,disease:'ไม่มี',right:'บัตรทอง',phone:'089-123-4567',last:'22 ม.ค. 68'},
+  {hn:'HN-2357',name:'นาย วิชัย ใจดี',sex:'ชาย',age:62,disease:'เบาหวาน, ความดัน',right:'ประกันสังคม',phone:'081-234-5678',last:'22 ม.ค. 68'},
+  {hn:'HN-2100',name:'นาย สมหมาย ชาวไร่',sex:'ชาย',age:58,disease:'เบาหวาน',right:'บัตรทอง',phone:'085-345-6789',last:'18 ม.ค. 68'},
+  {hn:'HN-2001',name:'นาง อรุณ ศรีวงศ์',sex:'หญิง',age:72,disease:'ความดัน, ไขมัน',right:'ข้าราชการ',phone:'082-456-7890',last:'15 ม.ค. 68'},
+];
+function renderPatients(){
+  const tb=document.getElementById('patients-table');
+  if(!tb)return;
+  tb.innerHTML=patientsData.map(r=>`<tr onclick="openPatient('${r.hn}')"><td><code style="font-size:11px;font-family:'JetBrains Mono';">${r.hn}</code></td><td style="font-weight:500;">${r.name}</td><td>${r.sex} / ${r.age} ปี</td><td style="font-size:12px;color:var(--text2);">${r.disease}</td><td><span class="badge ${r.right==='บัตรทอง'?'blue':r.right==='ประกันสังคม'?'green':r.right==='ข้าราชการ'?'purple':'gray'}">${r.right}</span></td><td style="font-size:12px;">${r.phone}</td><td style="font-size:12px;color:var(--text3);">${r.last}</td><td><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openPatient('${r.hn}')">📋 ประวัติ</button></td></tr>`).join('');
+}
+renderPatients();
+
+// ── MODAL ──
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+
+// ── ACTIONS ──
+function saveNewPatient(){
+  closeModal('modal-new-patient');
+  showToast('ลงทะเบียนผู้ป่วยใหม่สำเร็จ · HN-2361 ออกอัตโนมัติ','success');
+}
+function saveVisit(){closeModal('modal-new-visit');showToast('บันทึกการตรวจ OPD สำเร็จ','success');}
+function admitPatient(){closeModal('modal-admit');showToast('รับผู้ป่วยเข้าพัก Admit สำเร็จ','success');}
+function saveLab(){closeModal('modal-new-lab');showToast('ส่งตรวจ Lab สำเร็จ — รอผลภายใน 1-2 ชั่วโมง','success');}
+function dispenseDrug(){closeModal('modal-dispense');showToast('จ่ายยาให้ผู้ป่วย HN-2356 สำเร็จ','success');}
+function addQueue(){closeModal('modal-new-queue');showToast('เพิ่มผู้ป่วยเข้าคิวสำเร็จ','success');}
+function openPatient(hn){showToast('เปิดประวัติผู้ป่วย '+hn,'info');}
+function openVisitDetail(hn){showToast('ดูรายละเอียดการตรวจ '+hn,'info');}
+
+// ── TOAST ──
+function showToast(msg,type='success'){
+  const wrap=document.getElementById('toast-wrap');
+  const t=document.createElement('div');
+  const icon={success:'✅',error:'❌',warn:'⚠️',info:'ℹ️'};
+  t.className=`toast ${type==='error'?'error':type==='warn'?'warn':''}`;
+  t.innerHTML=`<span style="font-size:16px;">${icon[type]||'✅'}</span><span class="toast-msg">${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(100%)';t.style.transition='.3s';setTimeout(()=>t.remove(),300);},3500);
+}
+
+function globalSearch(v){
+  if(v.length>1) showToast('ค้นหา: "'+v+'" — กด Enter เพื่อดูผล','info');
+}
+function switchChartTab(btn,targetId){
+  btn.closest('.card').querySelectorAll('.pill-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── AUTO LIVE UPDATES ──
+setInterval(()=>{
+  const el=document.getElementById('s-opd');
+  if(el&&Math.random()>.85){const v=parseInt(el.textContent);el.textContent=v+1;}
+},8000);
+</script>
+</body>
+</html>
